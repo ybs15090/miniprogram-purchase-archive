@@ -9,6 +9,7 @@
         class="cover"
         src="{{coverSrc}}"
         mode="aspectFill"
+        webp="{{true}}"
         bindtap="onCoverTap"
         binderror="onCoverError"
       />
@@ -54,6 +55,7 @@
           class="detail-image"
           src="{{item}}"
           mode="aspectFill"
+          webp="{{true}}"
           lazy-load="{{true}}"
           data-index="{{index}}"
           bindtap="onDetailImageTap"

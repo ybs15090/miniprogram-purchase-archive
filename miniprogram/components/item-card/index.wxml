@@ -6,6 +6,7 @@
       class="cover"
       src="{{coverSrc}}"
       mode="aspectFill"
+      webp="{{true}}"
       lazy-load="{{true}}"
       binderror="onCoverError"
     />
@@ -31,6 +32,7 @@
       class="single-cover"
       src="{{coverSrc}}"
       mode="aspectFill"
+      webp="{{true}}"
       lazy-load="{{true}}"
       binderror="onCoverError"
     />

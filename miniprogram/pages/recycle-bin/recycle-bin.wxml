@@ -13,6 +13,7 @@
         class="row-cover"
         src="{{item.coverSrc}}"
         mode="aspectFill"
+        webp="{{true}}"
         lazy-load="{{true}}"
         data-index="{{index}}"
         binderror="onCoverError"

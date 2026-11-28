@@ -91,10 +91,6 @@
         data-uid="{{item.uid}}"
         bind:change="onRowFullChange"
       />
-      <view wx:if="{{item.preview}}" class="url-preview url-preview--row">
-        <text class="url-preview-label">完整 URL：</text>
-        <text class="url-preview-value">{{item.preview}}</text>
-      </view>
     </view>
     <t-button theme="default" variant="outline" size="small" icon="add" bind:tap="onAddDetailImage">添加详情图</t-button>
   </view>

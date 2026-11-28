@@ -10,7 +10,7 @@
   </view>
 
   <view class="poc-page__preview">
-    <image wx:if="{{displayedSrc}}" src="{{displayedSrc}}" mode="widthFix" class="preview-img" />
+    <image wx:if="{{displayedSrc}}" src="{{displayedSrc}}" mode="widthFix" webp="{{true}}" class="preview-img" />
     <view wx:else class="preview-empty">执行“显示本地路径图片”后在此预览</view>
   </view>
 

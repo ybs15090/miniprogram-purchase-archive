@@ -24,6 +24,8 @@ const SORT_OPTIONS: SortOption[] = [
   { key: 'purchaseDate', label: '最近购入' },
   { key: 'createdAt', label: '最近添加' },
   { key: 'title', label: '标题名称' },
+  { key: 'amountAsc', label: '价值升序' },
+  { key: 'amountDesc', label: '价值降序' },
 ]
 
 Page({
