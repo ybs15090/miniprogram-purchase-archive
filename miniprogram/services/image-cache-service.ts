@@ -186,13 +186,32 @@ export async function getStats(): Promise<CacheStats> {
   return { fileCount: files.length, totalBytes: total }
 }
 
-/** 一键清空：等待已有下载结束，删除目录内全部文件并同步内存集合 */
-export function clearAll(): Promise<void> {
-  if (clearingPromise) return clearingPromise
+/**
+ * 清空任务统一入口：等待当前进行中的下载完成，任务期间新下载排队等待。
+ * 清空锁统一为 Promise<void>，无论任务成功失败，等待它的下载都能继续。
+ */
+function runClearTask<T>(task: () => Promise<T>): Promise<T> {
   const pendingDownloads = Array.from(downloadTasks)
   const operation = (async () => {
     await init()
     await Promise.all(pendingDownloads)
+    return task()
+  })()
+  const lock = operation.then(
+    () => undefined,
+    () => undefined,
+  )
+  clearingPromise = lock
+  void lock.then(() => {
+    if (clearingPromise === lock) clearingPromise = null
+  })
+  return operation
+}
+
+/** 一键清空：等待已有下载结束，删除目录内全部文件并同步内存集合 */
+export function clearAll(): Promise<void> {
+  if (clearingPromise) return clearingPromise
+  return runClearTask(async () => {
     const dir = cacheDir()
     let failedCount = 0
     try {
@@ -219,13 +238,48 @@ export function clearAll(): Promise<void> {
     if (failedCount > 0) {
       throw new Error(`${failedCount} 个缓存文件删除失败，请重试`)
     }
-  })()
-  clearingPromise = operation
-  void operation.then(
-    () => { clearingPromise = null },
-    () => { clearingPromise = null },
-  )
-  return operation
+  })
+}
+
+export interface ClearByUrlsResult {
+  removedCount: number
+  removedBytes: number
+}
+
+/**
+ * 定向清空：仅删除指定 URL 对应的缓存文件，其余缓存保留。
+ * 未缓存（或已清空）的 URL 自动跳过，不视为失败。
+ */
+export async function clearByUrls(urls: string[]): Promise<ClearByUrlsResult> {
+  if (urls.length === 0) return { removedCount: 0, removedBytes: 0 }
+  // 已有清空任务在进行时先等待，避免并发删除与内存索引更新互相干扰
+  if (clearingPromise) await clearingPromise
+  const targetHashes = new Set(urls.map(hashOf))
+  return runClearTask(async () => {
+    let removedCount = 0
+    let removedBytes = 0
+    let failedCount = 0
+    for (const h of targetHashes) {
+      if (!cachedFiles.has(h)) continue
+      const target = pathForHash(h)
+      try {
+        removedBytes += (await stat(target)).size
+      } catch {
+        // stat 失败（文件已被删除或损坏）不影响后续删除与计数
+      }
+      try {
+        await removeFile(target)
+        cachedFiles.delete(h)
+        removedCount++
+      } catch {
+        failedCount++
+      }
+    }
+    if (failedCount > 0) {
+      throw new Error(`${failedCount} 个缓存文件删除失败，请重试`)
+    }
+    return { removedCount, removedBytes }
+  })
 }
 
 /** 下载完成后的刷新回调类型 */

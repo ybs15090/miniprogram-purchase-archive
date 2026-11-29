@@ -95,6 +95,25 @@ export function queryItems(items: Item[], query: ItemQuery): Item[] {
   return sortItems(filtered, query.sortBy ?? 'purchaseDate')
 }
 
+/**
+ * 汇总"仅作为详情图"的图片 URL：所有物品（含回收站）详情图中，
+ * 排除任何物品用作封面的 URL（同一 URL 兼作封面与详情图时保留封面）。
+ * 供图片缓存管理页定向清空详情图缓存使用。
+ */
+export function collectDetailOnlyImageUrls(items: Item[]): string[] {
+  const coverUrls = new Set<string>()
+  for (const item of items) {
+    if (item.coverImageUrl) coverUrls.add(item.coverImageUrl)
+  }
+  const detailOnly = new Set<string>()
+  for (const item of items) {
+    for (const url of item.detailImageUrls) {
+      if (url && !coverUrls.has(url)) detailOnly.add(url)
+    }
+  }
+  return Array.from(detailOnly)
+}
+
 /** 表单业务校验：必填、金额整数分、数量正整数、分类引用真实存在 */
 export function validateItemDraft(draft: ItemDraft, existingCategories: Category[]): ValidationResult {
   const errors: string[] = []
@@ -122,6 +141,12 @@ export class ItemServiceImpl {
   /** 全部物品（含回收站记录），供回收站页使用 */
   async listAllIncludeDeleted(): Promise<Item[]> {
     return itemRepository.list(true)
+  }
+
+  /** 所有物品中仅作为详情图、未作为封面使用的 URL（含回收站物品） */
+  async listDetailOnlyImageUrls(): Promise<string[]> {
+    const all = await itemRepository.list(true)
+    return collectDetailOnlyImageUrls(all)
   }
 
   async query(query: ItemQuery): Promise<Item[]> {

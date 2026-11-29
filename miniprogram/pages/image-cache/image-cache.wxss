@@ -48,6 +48,14 @@
   transform: scale(0.98);
 }
 
+.clear-btn + .clear-btn {
+  margin-top: 20rpx;
+}
+
+.clear-btn--secondary {
+  color: var(--color-primary);
+}
+
 .clear-btn--disabled {
   color: var(--color-text-3);
 }

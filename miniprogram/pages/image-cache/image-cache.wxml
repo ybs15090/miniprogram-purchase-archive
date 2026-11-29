@@ -8,10 +8,14 @@
   <view class="card desc-card">
     <view class="desc-line">· 图片首次加载时自动下载到本地，后续优先读本地缓存。</view>
     <view class="desc-line">· 不做自动清理，可在此一键清空释放空间。</view>
+    <view class="desc-line">· 只清空详情图缓存时，首页封面图会保留。</view>
     <view class="desc-line">· 清空后图片将回退为从网络加载。</view>
   </view>
 
-  <view class="clear-btn {{clearing ? 'clear-btn--disabled' : ''}}" bindtap="onClearTap">
+  <view class="clear-btn clear-btn--secondary {{clearingDetail || clearing ? 'clear-btn--disabled' : ''}}" bindtap="onClearDetailTap">
+    {{clearingDetail ? '清理中…' : '清空详情图缓存'}}
+  </view>
+  <view class="clear-btn {{clearing || clearingDetail ? 'clear-btn--disabled' : ''}}" bindtap="onClearTap">
     {{clearing ? '清理中…' : '一键清空缓存'}}
   </view>
 </view>
