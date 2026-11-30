@@ -33,5 +33,10 @@
     </t-cell-group>
 
     <view class="footnote">个人物品档案 · 本地存储 · 无云端账号</view>
+    <view class="footnote-version">
+      <text>{{appVersion}}</text>
+      <text class="footnote-sep">·</text>
+      <text class="footnote-author" bindtap="onAuthorTap">@{{author}}</text>
+    </view>
   </block>
 </view>

@@ -40,6 +40,21 @@
   color: var(--color-text-3);
 }
 
+.footnote-version {
+  margin-top: 8rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--color-text-3);
+}
+
+.footnote-sep {
+  margin: 0 8rpx;
+}
+
+.footnote-author {
+  color: var(--color-primary);
+}
+
 .db-error {
   padding: 32rpx;
 }

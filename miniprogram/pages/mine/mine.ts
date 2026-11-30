@@ -5,6 +5,7 @@ import { statisticsService } from '../../services/statistics-service'
 import type { StatisticsSummary } from '../../services/statistics-service'
 import { fenToYuan } from '../../utils/money'
 import { DatabaseCorruptedError } from '../../storage/database-storage'
+import { APP_VERSION, AUTHOR, AUTHOR_GITHUB_URL } from '../../constants/app'
 
 interface Entry {
   key: string
@@ -39,6 +40,8 @@ Page({
     categoryCountText: '0',
     entries: ENTRIES,
     dbError: false,
+    appVersion: `v${APP_VERSION}`,
+    author: AUTHOR,
   },
 
   onShow() {
@@ -80,5 +83,15 @@ Page({
     if (entry) {
       toastInfo(`${entry.title}将在${entry.stage}开放`)
     }
+  },
+
+  /** 小程序无法直接打开外部浏览器：复制作者主页链接由用户在浏览器访问 */
+  onAuthorTap() {
+    wx.setClipboardData({
+      data: AUTHOR_GITHUB_URL,
+      success: () => {
+        toastInfo('链接已复制，请在浏览器打开')
+      },
+    })
   },
 })

@@ -5,6 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![TDesign](https://img.shields.io/badge/TDesign%20MiniProgram-1.18-0052D9)
 ![微信小程序](https://img.shields.io/badge/微信小程序-原生-07C160?logo=wechat&logoColor=white)
+![Version](https://img.shields.io/badge/version-1.0.0-0052D9)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ## 界面预览
@@ -36,7 +37,7 @@
 ## 目录结构
 
 ```
-miniprogram-3/
+miniprogram-purchase-archive/
 ├── miniprogram/              # 小程序源码
 │   ├── app.ts / app.json / app.wxss
 │   ├── pages/                # 页面
@@ -57,7 +58,7 @@ miniprogram-3/
 │   ├── storage/              # 存储层（文件系统 + Storage 封装、A/B 双库）
 │   ├── models/               # 数据模型
 │   ├── utils/                # 工具（金额 / 日期 / 哈希 / 校验 / 提示）
-│   ├── constants/            # 常量（路由 / 存储键 / 图片前缀）
+│   ├── constants/            # 常量（路由 / 存储键 / 图片前缀 / 版本与作者）
 │   └── custom-tab-bar/       # 自定义底部导航
 ├── docs/
 │   ├── img/                  # 文档预览图
@@ -80,8 +81,8 @@ miniprogram-3/
 1. 克隆并安装依赖：
 
    ```bash
-   git clone <repository-url>
-   cd miniprogram-3
+   git clone https://github.com/ybs15090/miniprogram-purchase-archive.git
+   cd miniprogram-purchase-archive
    npm install
    ```
 
@@ -114,6 +115,10 @@ Page（页面/交互）
 ```
 
 页面不直接操作文件系统或 Storage，统一经 Repository / Storage 层实现，保证数据一致性与可测试性。
+
+## 作者
+
+[@ybs15090](https://github.com/ybs15090)
 
 ## License
 

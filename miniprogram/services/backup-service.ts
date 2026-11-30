@@ -9,6 +9,7 @@ import type { Category } from '../models/category'
 import { readDatabase, saveDatabase, snapshotToPreRestore, CURRENT_SCHEMA_VERSION, isItemShape, isCategoryShape, isDatabaseShape } from '../storage/database-storage'
 import { getUserDataPath, joinPath, readTextFile, writeTextFile, mkdir, exists, readdir, removeFile, stat } from '../storage/local-storage'
 import { DATA_DIR, PRE_RESTORE } from '../constants/storage-keys'
+import { APP_VERSION } from '../constants/app'
 import { now } from '../utils/date'
 import { isHttpUrl, isNonNegativeInteger, isPositiveInteger } from '../utils/validation'
 
@@ -26,7 +27,6 @@ export interface BackupValidationResult {
 }
 
 const BACKUP_FORMAT = 'purchase-archive-backup'
-const APP_VERSION = '1.0.0'
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
