@@ -139,7 +139,7 @@
     start="{{dateStart}}"
     end="{{dateEnd}}"
     visible="{{pickerVisible}}"
-    value="{{purchaseDate}}"
+    value="{{pickerValue}}"
     bind:confirm="onDateConfirm"
     bind:cancel="onDateCancel"
   />

@@ -122,7 +122,7 @@ export function validateItemDraft(draft: ItemDraft, existingCategories: Category
   if (coverImageUrl !== '' && !isHttpUrl(coverImageUrl)) errors.push('封面图片 URL 格式不正确')
   if (!isNonNegativeInteger(draft.paidAmount)) errors.push('实际支付总金额必须是有效的整数分')
   if (!isPositiveInteger(draft.quantity)) errors.push('购买数量必须是大于 0 的整数')
-  if (!Number.isFinite(draft.purchaseDate)) errors.push('购买时间无效')
+  if (!Number.isFinite(draft.purchaseDate) || draft.purchaseDate <= 0) errors.push('购买时间不能为空')
   const knownIds = new Set(existingCategories.map((c) => c.id))
   const unknown = draft.categoryIds.filter((cid) => !knownIds.has(cid))
   if (unknown.length > 0) errors.push('存在无效的分类引用')

@@ -49,10 +49,11 @@ function resolveUrl(mode: PrefixMode, path: string, full: string): string {
   return p ? `${opt.prefix}${p}` : ''
 }
 
-// 购买时间范围：1949-10-01 ~ 2049-10-01；初次默认 2026-07-15
-const DEFAULT_PURCHASE_DATE = new Date(2026, 6, 15, 0, 0, 0, 0).getTime()
+// 购买时间范围：1949-10-01 ~ 2049-10-01
 const DATE_RANGE_START = new Date(1949, 9, 1, 0, 0, 0, 0).getTime()
 const DATE_RANGE_END = new Date(2049, 9, 1, 0, 0, 0, 0).getTime()
+// 选择器打开时的默认显示日期（仅选择器初始定位，非字段默认值；新建时购买时间为空）
+const DEFAULT_PICKER_DATE = new Date(2026, 6, 15, 0, 0, 0, 0).getTime()
 
 Component({
   properties: {
@@ -83,8 +84,9 @@ Component({
     // 购买信息
     amountYuan: '',
     quantity: 1,
-    purchaseDate: DEFAULT_PURCHASE_DATE,
-    purchaseDateText: formatDate(DEFAULT_PURCHASE_DATE),
+    purchaseDate: 0,
+    purchaseDateText: '',
+    pickerValue: DEFAULT_PICKER_DATE,
     dateStart: DATE_RANGE_START,
     dateEnd: DATE_RANGE_END,
     purchasePlatform: '',
@@ -167,7 +169,11 @@ Component({
       this.setData({ quantity: (e.detail.value as number) ?? 1 })
     },
     onDateTap() {
-      this.setData({ pickerVisible: true })
+      // 新建时 purchaseDate 为空，选择器初始定位到 DEFAULT_PICKER_DATE；已选则定位到已选值
+      this.setData({
+        pickerValue: this.data.purchaseDate || DEFAULT_PICKER_DATE,
+        pickerVisible: true,
+      })
     },
     onDateConfirm(e: WechatMiniprogram.CustomEvent) {
       // format="" 时组件返回时间戳（number）
@@ -176,6 +182,7 @@ Component({
         pickerVisible: false,
         purchaseDate: value,
         purchaseDateText: formatDate(value),
+        pickerValue: value,
       })
     },
     onDateCancel() {
@@ -268,6 +275,11 @@ Component({
       const yuan = parseFloat(this.data.amountYuan)
       if (!Number.isFinite(yuan) || yuan < 0) {
         toastInfo('请输入有效的支付金额')
+        return
+      }
+
+      if (!this.data.purchaseDate) {
+        toastInfo('请选择购买时间')
         return
       }
 
