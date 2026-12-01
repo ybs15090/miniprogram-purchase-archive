@@ -7,7 +7,8 @@
       label="描述"
       placeholder="补充描述（可选）"
       value="{{description}}"
-      maxlength="500"
+      maxlength="1000"
+      indicator="{{true}}"
       autosize
       bind:change="onDescriptionChange"
     />
