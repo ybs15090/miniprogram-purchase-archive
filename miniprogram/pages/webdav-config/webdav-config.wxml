@@ -25,10 +25,29 @@
 
   <view class="actions">
     <t-button theme="primary" size="large" block loading="{{saving}}" bind:tap="onSaveTap">保存配置</t-button>
-    <t-button theme="default" variant="outline" size="large" block loading="{{testing}}" disabled="{{uploading || restoring}}" bind:tap="onTestConnectionTap">测试连接</t-button>
-    <t-button theme="default" variant="outline" size="large" block loading="{{uploading}}" disabled="{{testing || restoring}}" bind:tap="onUploadTap">上传云端备份</t-button>
-    <t-button theme="danger" variant="outline" size="large" block loading="{{restoring}}" disabled="{{testing || uploading}}" bind:tap="onRestoreTap">恢复最新云端备份</t-button>
+    <t-button theme="default" variant="outline" size="large" block loading="{{testing}}" disabled="{{uploading || restoring || previewing}}" bind:tap="onTestConnectionTap">测试连接</t-button>
+    <t-button theme="default" variant="outline" size="large" block loading="{{uploading}}" disabled="{{testing || restoring || previewing}}" bind:tap="onUploadTap">上传云端备份</t-button>
+    <t-button theme="danger" variant="outline" size="large" block loading="{{previewing}}" disabled="{{testing || uploading || restoring}}" bind:tap="onRestoreTap">恢复最新云端备份</t-button>
     <t-button theme="danger" variant="text" size="large" block bind:tap="onClearTap">清除授权信息</t-button>
+  </view>
+
+  <view wx:if="{{previewing || previewStatus}}" class="section-title">云端恢复校验</view>
+  <view wx:if="{{previewing || previewStatus}}" class="card validation-card">
+    <view wx:if="{{previewFileName}}" class="file-name">{{previewFileName}}</view>
+    <view class="validation-status {{previewSummary ? 'validation-status--success' : ''}}">{{previewStatus}}</view>
+    <view wx:for="{{previewErrors}}" wx:key="index" class="error-line">· {{item}}</view>
+
+    <block wx:if="{{previewSummary}}">
+      <view class="summary-row"><text>备份时间</text><text>{{previewExportedAtText}}</text></view>
+      <view class="summary-row"><text>文件大小</text><text>{{previewSizeText}}</text></view>
+      <view class="summary-row"><text>有效物品</text><text>{{previewSummary.activeItems}} 件</text></view>
+      <view class="summary-row"><text>回收站物品</text><text>{{previewSummary.deletedItems}} 件</text></view>
+      <view class="summary-row"><text>分类</text><text>{{previewSummary.categories}} 个</text></view>
+      <view class="summary-row"><text>格式版本</text><text>{{previewSchemaText}}</text></view>
+      <view class="summary-row"><text>SHA-256</text><text>{{previewShaText}}…</text></view>
+      <view class="overwrite-warning">恢复是整库覆盖，不是合并。当前数据会先写入 pre-restore.json。</view>
+      <t-button theme="danger" size="large" block loading="{{restoring}}" disabled="{{previewing || testing || uploading}}" bind:tap="onConfirmRestoreTap">确认整库恢复</t-button>
+    </block>
   </view>
 
   <view wx:if="{{cloudStatus}}" class="cloud-status {{cloudStatusOk ? 'cloud-status--ok' : ''}}">{{cloudStatus}}</view>

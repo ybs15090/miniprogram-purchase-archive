@@ -5,10 +5,14 @@ import type { WebDavConfig } from '../../services/webdav-client'
 import {
   checkWebDavConnection,
   uploadWebDavBackup,
-  restoreLatestWebDavBackup,
+  previewLatestWebDavBackup,
+  restoreWebDavBackupPreview,
 } from '../../services/webdav-backup-service'
+import type { WebDavRestorePreview } from '../../services/webdav-backup-service'
+import type { BackupSummary } from '../../services/backup-service'
 import { getStorage, setStorage, removeStorage } from '../../storage/local-storage'
 import { STORAGE_KEYS } from '../../constants/storage-keys'
+import { formatDateTime } from '../../utils/date'
 
 const DEFAULT_SERVER = 'https://dav.jianguoyun.com/dav/'
 const DEFAULT_REMOTE_DIR = 'PurchaseArchive/'
@@ -39,10 +43,26 @@ Page({
     testing: false,
     uploading: false,
     restoring: false,
+    previewing: false,
     cloudStatus: '',
     cloudStatusOk: false,
     lastBackupText: '',
+    previewStatus: '',
+    previewErrors: [] as string[],
+    previewSummary: null as BackupSummary | null,
+    previewFileName: '',
+    previewExportedAtText: '',
+    previewSizeText: '',
+    previewSchemaText: '',
+    previewShaText: '',
   },
+
+  /** 已通过校验、等待确认恢复的云端备份（文本不放入 data，避免大对象进入渲染层） */
+  pendingRestore: null as WebDavRestorePreview | null,
+  /** 确认弹窗打开期间锁定，防止快速双击弹出多个弹窗 */
+  restoreConfirming: false,
+  /** 预览请求令牌：配置变更或重复点击时丢弃过期结果 */
+  previewToken: 0,
 
   onLoad() {
     const remember = getStorage<boolean>(STORAGE_KEYS.webdavRemember) === true
@@ -66,22 +86,27 @@ Page({
   },
 
   onServerChange(e: WechatMiniprogram.CustomEvent) {
+    this.clearPreview()
     this.setData({ serverUrl: (e.detail.value as string) ?? '' })
   },
 
   onRemoteDirChange(e: WechatMiniprogram.CustomEvent) {
+    this.clearPreview()
     this.setData({ remoteDir: (e.detail.value as string) ?? '' })
   },
 
   onUsernameChange(e: WechatMiniprogram.CustomEvent) {
+    this.clearPreview()
     this.setData({ username: (e.detail.value as string) ?? '' })
   },
 
   onPasswordChange(e: WechatMiniprogram.CustomEvent) {
+    this.clearPreview()
     this.setData({ appPassword: (e.detail.value as string) ?? '' })
   },
 
   onRememberChange(e: WechatMiniprogram.CustomEvent) {
+    this.clearPreview()
     const remember = e.detail.value === true
     this.setData({ remember })
     setStorage(STORAGE_KEYS.webdavRemember, remember)
@@ -178,30 +203,86 @@ Page({
     }
   },
 
+  /** 第一步：读取最新云端备份并校验，通过后等待用户二次确认 */
   async onRestoreTap() {
     if (this.isBusy()) return
     const config = this.buildConfig()
     if (!config) return
+    const token = ++this.previewToken
+    this.pendingRestore = null
+    this.setData({
+      previewing: true,
+      previewStatus: '正在读取并校验最新云端备份…',
+      previewErrors: [],
+      previewSummary: null,
+      previewFileName: '',
+      previewExportedAtText: '',
+      previewSizeText: '',
+      previewSchemaText: '',
+      previewShaText: '',
+      cloudStatus: '',
+      cloudStatusOk: false,
+    })
+    try {
+      const preview = await previewLatestWebDavBackup(config)
+      if (token !== this.previewToken) return
+      this.pendingRestore = preview
+      this.setData({
+        previewing: false,
+        previewStatus: '校验通过，请确认影响范围后恢复',
+        previewErrors: [],
+        previewSummary: preview.summary,
+        previewFileName: preview.entry.fileName,
+        previewExportedAtText: formatDateTime(preview.entry.exportedAt),
+        previewSizeText: formatBytes(preview.entry.size),
+        previewSchemaText: `v${preview.entry.schemaVersion}`,
+        previewShaText: preview.entry.sha256.slice(0, 8),
+      })
+    } catch (error) {
+      if (token !== this.previewToken) return
+      this.setData({
+        previewing: false,
+        previewStatus: '校验失败，未修改本地数据',
+        previewErrors: [errorMessage(error)],
+        previewSummary: null,
+      })
+    }
+  },
+
+  /** 第二步：二次确认后整库覆盖 */
+  onConfirmRestoreTap() {
+    const preview = this.pendingRestore
+    if (!preview || this.restoreConfirming || this.isBusy()) return
+    const { entry, summary } = preview
+    this.restoreConfirming = true
     wx.showModal({
-      title: '恢复云端备份',
-      content: '将下载最新云端备份并整库覆盖当前本地数据，恢复前会自动创建本地保护点。',
-      confirmText: '恢复',
+      title: '确认整库恢复',
+      content:
+        `将用云端备份 ${entry.fileName}（${formatDateTime(entry.exportedAt)}）整库覆盖当前本地数据：` +
+        `有效物品 ${summary.activeItems} 件、回收站 ${summary.deletedItems} 件、分类 ${summary.categories} 个。` +
+        '恢复前会自动保存当前数据库保护点。',
+      confirmText: '确认恢复',
       confirmColor: '#D54941',
       success: (res) => {
-        if (res.confirm) this.doRestore(config)
+        if (res.confirm) this.doRestore(preview)
+      },
+      complete: () => {
+        this.restoreConfirming = false
       },
     })
   },
 
-  async doRestore(config: WebDavConfig) {
-    this.setData({ restoring: true, cloudStatus: '正在下载并校验云端备份…', cloudStatusOk: false })
+  async doRestore(preview: WebDavRestorePreview) {
+    this.setData({ restoring: true, cloudStatus: '正在整库恢复云端备份…', cloudStatusOk: false })
     try {
-      const entry = await restoreLatestWebDavBackup(config)
+      const entry = await restoreWebDavBackupPreview(preview)
+      this.pendingRestore = null
       this.setData({
         cloudStatus: `已恢复云端备份：${entry.fileName}`,
         cloudStatusOk: true,
         lastBackupText: `有效 ${entry.activeItems} 条 / 回收站 ${entry.deletedItems} 条 / 分类 ${entry.categories} 个`,
       })
+      this.clearPreview()
       toastSuccess('云端恢复完成')
     } catch (error) {
       this.setData({
@@ -213,8 +294,31 @@ Page({
     }
   },
 
+  /** 清空校验卡片，并让进行中的预览请求结果失效 */
+  clearPreview() {
+    this.previewToken += 1
+    this.pendingRestore = null
+    const hasPreview =
+      this.data.previewing ||
+      this.data.previewStatus !== '' ||
+      this.data.previewFileName !== '' ||
+      this.data.previewSummary !== null
+    if (!hasPreview) return
+    this.setData({
+      previewing: false,
+      previewStatus: '',
+      previewErrors: [],
+      previewSummary: null,
+      previewFileName: '',
+      previewExportedAtText: '',
+      previewSizeText: '',
+      previewSchemaText: '',
+      previewShaText: '',
+    })
+  },
+
   isBusy(): boolean {
-    return this.data.saving || this.data.testing || this.data.uploading || this.data.restoring
+    return this.data.saving || this.data.testing || this.data.uploading || this.data.restoring || this.data.previewing
   },
 
   onClearTap() {

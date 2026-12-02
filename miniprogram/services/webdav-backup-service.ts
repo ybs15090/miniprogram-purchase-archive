@@ -4,6 +4,7 @@
 
 import type { BackupFile, ManifestBackupEntry, RemoteManifest } from '../models/backup'
 import { createShareBackup, restoreFromContent, validateBackupContent } from './backup-service'
+import type { BackupSummary } from './backup-service'
 import { createWebDavClient, parseRemoteManifest } from './webdav-client'
 import type { WebDavConfig, WebDavClient, WebDavConnectionResult } from './webdav-client'
 import { getUserDataPath, joinPath, mkdir, readBinaryFile, readTextFile, removeFile } from '../storage/local-storage'
@@ -305,19 +306,37 @@ async function downloadBackupText(config: WebDavConfig, entry: ManifestBackupEnt
   }
 }
 
-/** 恢复最新云端备份：下载 → SHA-256 校验 → 严格校验 → pre-restore → 整库恢复 */
-export async function restoreLatestWebDavBackup(config: WebDavConfig): Promise<ManifestBackupEntry> {
+/** 最新云端备份的恢复预览：内容已完成 SHA-256 与严格校验 */
+export interface WebDavRestorePreview {
+  entry: ManifestBackupEntry
+  /** 从下载到的文件内容实算，不采用 manifest 声明值 */
+  summary: BackupSummary
+  /** 已校验的备份文本，确认后直接恢复，避免二次下载与目标漂移 */
+  content: string
+}
+
+/** 读取最新云端备份并完成校验，供恢复前的校验信息展示 */
+export async function previewLatestWebDavBackup(config: WebDavConfig): Promise<WebDavRestorePreview> {
   const backups = await listWebDavBackups(config)
-  if (backups.length === 0) {
+  const latest = backups[0]
+  if (!latest) {
     throw new Error('云端暂无可用备份')
   }
-  const latest = backups[0]
-  if (!latest) throw new Error('云端暂无可用备份')
-  const text = await downloadBackupText(config, latest)
-  const validation = validateBackupContent(text)
-  if (!validation.valid) {
+  const content = await downloadBackupText(config, latest)
+  const validation = validateBackupContent(content)
+  if (!validation.valid || !validation.summary) {
     throw new Error(`云端备份校验失败：${validation.errors[0] ?? '未知错误'}`)
   }
-  await restoreFromContent(text)
-  return latest
+  return { entry: latest, summary: validation.summary, content }
+}
+
+/** 恢复预览中已校验的备份：写 pre-restore 保护点后整库覆盖 */
+export async function restoreWebDavBackupPreview(preview: WebDavRestorePreview): Promise<ManifestBackupEntry> {
+  await restoreFromContent(preview.content)
+  return preview.entry
+}
+
+/** 恢复最新云端备份：下载 → SHA-256 校验 → 严格校验 → pre-restore → 整库恢复 */
+export async function restoreLatestWebDavBackup(config: WebDavConfig): Promise<ManifestBackupEntry> {
+  return restoreWebDavBackupPreview(await previewLatestWebDavBackup(config))
 }
