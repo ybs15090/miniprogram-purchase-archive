@@ -151,7 +151,7 @@ Component({
       if (mode === this.data.coverMode) return
       this.setData({ coverMode: mode })
       if (mode === 'raw') {
-        toastInfo('raw 当前网络环境实测不可用，仅作兼容选项', 2000)
+        toastInfo('raw.githubusercontent.com 国内网络可能访问缓慢', 2000)
       }
     },
     onCoverPathChange(e: WechatMiniprogram.CustomEvent) {
@@ -217,7 +217,7 @@ Component({
       )
       this.setData({ detailImages: rows })
       if (mode === 'raw') {
-        toastInfo('raw 当前网络环境实测不可用，仅作兼容选项', 2000)
+        toastInfo('raw.githubusercontent.com 国内网络可能访问缓慢', 2000)
       }
     },
     onRowPathChange(e: WechatMiniprogram.CustomEvent) {
@@ -274,12 +274,12 @@ Component({
 
       const yuan = parseFloat(this.data.amountYuan)
       if (!Number.isFinite(yuan) || yuan < 0) {
-        toastInfo('请输入有效的支付金额')
+        toastInfo('请输入有效的金额')
         return
       }
 
       if (!this.data.purchaseDate) {
-        toastInfo('请选择购买时间')
+        toastInfo('请选择购入时间')
         return
       }
 

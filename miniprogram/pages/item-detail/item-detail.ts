@@ -1,5 +1,5 @@
 // pages/item-detail/item-detail.ts
-// 物品详情：封面、字段、分类、详情图预览、编辑/复制/软删除/显式打开商品链接。
+// 档案详情：封面、字段、分类、详情图预览、编辑/复制/软删除/显式打开物品链接。
 import { toastInfo, toastSuccess } from '../../utils/toast'
 import type { Item } from '../../models/item'
 import { itemService } from '../../services/item-service'

@@ -117,18 +117,18 @@ export function collectDetailOnlyImageUrls(items: Item[]): string[] {
 /** 表单业务校验：必填、金额整数分、数量正整数、分类引用真实存在 */
 export function validateItemDraft(draft: ItemDraft, existingCategories: Category[]): ValidationResult {
   const errors: string[] = []
-  if (!draft.title.trim()) errors.push('标题不能为空')
+  if (!draft.title.trim()) errors.push('物品名称不能为空')
   const coverImageUrl = draft.coverImageUrl.trim()
   if (coverImageUrl !== '' && !isHttpUrl(coverImageUrl)) errors.push('封面图片 URL 格式不正确')
-  if (!isNonNegativeInteger(draft.paidAmount)) errors.push('实际支付总金额必须是有效的整数分')
-  if (!isPositiveInteger(draft.quantity)) errors.push('购买数量必须是大于 0 的整数')
-  if (!Number.isFinite(draft.purchaseDate) || draft.purchaseDate <= 0) errors.push('购买时间不能为空')
+  if (!isNonNegativeInteger(draft.paidAmount)) errors.push('金额填写有误')
+  if (!isPositiveInteger(draft.quantity)) errors.push('数量必须是大于 0 的整数')
+  if (!Number.isFinite(draft.purchaseDate) || draft.purchaseDate <= 0) errors.push('购入时间不能为空')
   const knownIds = new Set(existingCategories.map((c) => c.id))
   const unknown = draft.categoryIds.filter((cid) => !knownIds.has(cid))
   if (unknown.length > 0) errors.push('存在无效的分类引用')
   if (draft.detailImageUrls.some((u) => !isHttpUrl(u.trim()))) errors.push('详情图片存在无效 URL')
   if (draft.productUrl !== undefined && draft.productUrl !== '' && !isHttpUrl(draft.productUrl.trim())) {
-    errors.push('商品链接格式不正确')
+    errors.push('物品链接格式不正确')
   }
   return { valid: errors.length === 0, errors }
 }

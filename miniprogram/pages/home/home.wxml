@@ -3,7 +3,7 @@
   <view class="search-row">
     <t-search
       value="{{keyword}}"
-      placeholder="搜索物品标题"
+      placeholder="搜索物品名称"
       center="{{false}}"
       bind:change="onSearchChange"
       bind:clear="onSearchClear"

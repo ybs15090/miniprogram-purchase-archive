@@ -9,13 +9,13 @@
     <!-- 汇总统计（当前筛选口径） -->
     <view class="summary-grid">
       <statistics-card label="有效物品" value="{{validCountText}}" />
-      <statistics-card label="累计支出" value="{{totalAmountText}}" hint="单位：元" size="small" />
+      <statistics-card label="档案总额" value="{{totalAmountText}}" hint="单位：元" size="small" />
       <statistics-card label="平均单件" value="{{averageText}}" hint="单位：元" size="small" />
     </view>
 
     <!-- 日期范围筛选 -->
     <view class="section">
-      <view class="section-title">购买时间</view>
+      <view class="section-title">购入时间</view>
       <view class="range-list">
         <view
           wx:for="{{rangeOptions}}"
@@ -39,7 +39,7 @@
         </view>
       </view>
       <view wx:if="{{categories.length === 0}}" class="category-empty">
-        还没有分类，可在阶段 4 的分类管理中创建
+        还没有分类，去「我的 → 分类管理」创建第一个分类
       </view>
       <view wx:else class="tag-list">
         <view

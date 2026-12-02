@@ -187,7 +187,7 @@ Page({
     const preRestoreHint = this.data.hasPreRestore ? '现有保护点将被本次恢复前的数据替换。' : ''
     wx.showModal({
       title: '确认整库恢复',
-      content: `将覆盖当前全部物品和分类。导入有效物品 ${summary.activeItems} 条、回收站 ${summary.deletedItems} 条、分类 ${summary.categories} 个。恢复前会自动保存当前数据库保护点。${preRestoreHint}`,
+      content: `将覆盖当前全部物品和分类。导入有效物品 ${summary.activeItems} 件、回收站 ${summary.deletedItems} 件、分类 ${summary.categories} 个。恢复前会自动保存当前数据库保护点。${preRestoreHint}`,
       confirmText: '确认恢复',
       confirmColor: '#D54941',
       success: (res) => {
@@ -247,7 +247,7 @@ Page({
     this.undoConfirming = true
     wx.showModal({
       title: '撤销上次恢复',
-      content: `保护点${savedAtText}，将回滚到：有效物品 ${summary.activeItems} 条、回收站 ${summary.deletedItems} 条、分类 ${summary.categories} 个。当前数据会被覆盖，撤销后保护点删除，且仅能撤销最近一次恢复。`,
+      content: `保护点${savedAtText}，将回滚到：有效物品 ${summary.activeItems} 件、回收站 ${summary.deletedItems} 件、分类 ${summary.categories} 个。当前数据会被覆盖，撤销后保护点删除，且仅能撤销最近一次恢复。`,
       confirmText: '确认撤销',
       confirmColor: '#D54941',
       success: (res) => {

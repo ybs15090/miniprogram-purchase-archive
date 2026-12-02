@@ -1,7 +1,7 @@
 <view class="page-body webdav-page">
   <view class="card notice-card">
     <view class="notice-title">云端备份</view>
-    <view class="notice-text">仅使用 HEAD/GET/PUT/DELETE；远程目录需在坚果云预先创建。</view>
+    <view class="notice-text">远程目录需先在坚果云创建，本页负责上传、校验与恢复。</view>
     <view class="notice-text">云端保留最近三份备份，上传后会回读并校验 SHA-256。</view>
   </view>
 

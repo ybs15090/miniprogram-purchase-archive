@@ -24,7 +24,7 @@
   </view>
 </view>
 
-<!-- 单列：横向信息卡，补充分类与购买日期 -->
+<!-- 单列：横向信息卡，补充分类与购入日期 -->
 <view wx:else class="card-single card item-card-root" bindtap="onCardTap">
   <view class="single-cover-wrap">
     <image

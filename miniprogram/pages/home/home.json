@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "我的物品",
+  "navigationBarTitleText": "个人物品档案库",
   "enablePullDownRefresh": true,
   "usingComponents": {
     "t-search": "/miniprogram_npm/tdesign-miniprogram/search/search",

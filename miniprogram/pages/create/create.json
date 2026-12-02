@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "新建物品",
+  "navigationBarTitleText": "新建档案",
   "usingComponents": {
     "item-form": "/components/item-form/index"
   }

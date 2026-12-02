@@ -8,11 +8,11 @@
   <block wx:else>
     <!-- 四项统计 -->
     <view class="summary-grid">
-      <statistics-card label="有效物品" value="{{validCountText}}" hint="条记录" />
-      <statistics-card label="累计支出" value="{{totalAmountText}}" hint="单位：元" size="small" />
+      <statistics-card label="有效物品" value="{{validCountText}}" hint="件物品" />
+      <statistics-card label="档案总额" value="{{totalAmountText}}" hint="单位：元" size="small" />
     </view>
     <view class="summary-grid summary-grid--second">
-      <statistics-card label="平均单件支出" value="{{averageText}}" hint="总额 ÷ 总数量" size="small" />
+      <statistics-card label="平均单件" value="{{averageText}}" hint="总额 ÷ 总数量" size="small" />
       <statistics-card label="分类数" value="{{categoryCountText}}" hint="个分类" />
     </view>
 
@@ -32,7 +32,7 @@
       />
     </t-cell-group>
 
-    <view class="footnote">个人物品档案 · 本地存储 · 无云端账号</view>
+    <view class="footnote">个人物品档案 · 本地存储 · 无需注册账号</view>
     <view class="footnote-version">
       <text>{{appVersion}}</text>
       <text class="footnote-sep">·</text>

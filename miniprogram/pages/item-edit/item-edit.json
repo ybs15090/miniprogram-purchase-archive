@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "编辑物品",
+  "navigationBarTitleText": "编辑档案",
   "usingComponents": {
     "item-form": "/components/item-form/index",
     "empty-state": "/components/empty-state/index"

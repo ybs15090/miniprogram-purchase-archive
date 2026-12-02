@@ -19,7 +19,7 @@ const ENTRIES: Entry[] = [
   { key: 'recycle-bin', title: '回收站', note: '恢复或永久删除物品', stage: '' },
   { key: 'image-cache', title: '图片缓存管理', note: '查看占用、清空缓存', stage: '' },
   { key: 'backup', title: '数据备份', note: '本地 JSON 导入、导出与恢复', stage: '' },
-  { key: 'webdav-config', title: 'WebDAV 配置', note: '坚果云目录与凭据管理（不传输）', stage: '' },
+  { key: 'webdav-config', title: 'WebDAV 配置', note: '服务器、目录与凭据配置，云端备份与恢复', stage: '' },
 ]
 
 /** 可直接跳转的管理入口 */
