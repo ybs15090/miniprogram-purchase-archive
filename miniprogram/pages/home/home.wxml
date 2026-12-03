@@ -1,4 +1,6 @@
 <view class="page-body home-page">
+  <view class="brand-line">一本书 · 个人物品档案库</view>
+
   <!-- 搜索栏 -->
   <view class="search-row">
     <t-search
