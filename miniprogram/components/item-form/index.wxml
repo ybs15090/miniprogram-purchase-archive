@@ -17,29 +17,8 @@
   <!-- 封面图片 -->
   <view class="section-title">封面图片 <text class="optional">（可选）</text></view>
   <view class="card section">
-    <view class="mode-row">
-      <view
-        wx:for="{{prefixOptions}}"
-        wx:key="key"
-        class="mode-chip {{coverMode === item.key ? 'mode-chip--active' : ''}}"
-        data-mode="{{item.key}}"
-        bindtap="onCoverModeTap"
-      >{{item.label}}</view>
-      <view
-        class="mode-chip {{coverMode === 'custom' ? 'mode-chip--active' : ''}}"
-        data-mode="custom"
-        bindtap="onCoverModeTap"
-      >自定义 URL</view>
-    </view>
-    <view wx:if="{{coverMode === 'raw'}}" class="mode-warning">raw.githubusercontent.com 国内网络可能访问缓慢，建议选择其他图床</view>
+    <view class="mode-note">图片需为可公开访问的 URL；本版本不支持从相册上传，留空则不显示封面。</view>
     <t-input
-      wx:if="{{coverMode !== 'custom'}}"
-      placeholder="图片路径，如 images/cover.jpg（可选，留空则不显示封面）"
-      value="{{coverPath}}"
-      bind:change="onCoverPathChange"
-    />
-    <t-input
-      wx:else
       placeholder="完整 URL，如 https://…（可选）"
       value="{{coverFull}}"
       bind:change="onCoverFullChange"
@@ -56,37 +35,13 @@
     <view wx:if="{{detailImages.length === 0}}" class="detail-empty">暂无详情图，点击下方按钮逐条添加</view>
     <view wx:for="{{detailImages}}" wx:key="uid" class="detail-row">
       <view class="mode-row mode-row--compact">
-        <view
-          wx:for="{{prefixOptions}}"
-          wx:for-item="opt"
-          wx:key="key"
-          class="mode-chip mode-chip--sm {{item.mode === opt.key ? 'mode-chip--active' : ''}}"
-          data-uid="{{item.uid}}"
-          data-mode="{{opt.key}}"
-          bindtap="onRowModeTap"
-        >{{opt.label}}</view>
-        <view
-          class="mode-chip mode-chip--sm {{item.mode === 'custom' ? 'mode-chip--active' : ''}}"
-          data-uid="{{item.uid}}"
-          data-mode="custom"
-          bindtap="onRowModeTap"
-        >自定义</view>
         <view class="row-actions">
           <view class="row-action" data-uid="{{item.uid}}" data-dir="up" bindtap="onRowMove">上移</view>
           <view class="row-action" data-uid="{{item.uid}}" data-dir="down" bindtap="onRowMove">下移</view>
           <view class="row-action row-action--danger" data-uid="{{item.uid}}" bindtap="onRowRemove">删除</view>
         </view>
       </view>
-      <view wx:if="{{item.mode === 'raw'}}" class="mode-warning">raw 国内网络可能访问缓慢</view>
       <t-input
-        wx:if="{{item.mode !== 'custom'}}"
-        placeholder="图片路径（自动拼接前缀）"
-        value="{{item.path}}"
-        data-uid="{{item.uid}}"
-        bind:change="onRowPathChange"
-      />
-      <t-input
-        wx:else
         placeholder="完整 URL：https://…"
         value="{{item.full}}"
         data-uid="{{item.uid}}"

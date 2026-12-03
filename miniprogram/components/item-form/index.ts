@@ -1,6 +1,6 @@
 // components/item-form/index.ts
 // 物品表单：新建与编辑共用。字段校验复用 services/item-service 的 validateItemDraft。
-// URL 前缀模式：gcore（默认）/ raw（提示网络不可用）/ 自定义完整 URL。
+// 图片方案：首期只支持填写完整图片 URL，不内置第三方图床前缀，也不读取相册/相机。
 import { toastInfo } from '../../utils/toast'
 import type { Item } from '../../models/item'
 import type { Category } from '../../models/category'
@@ -10,43 +10,11 @@ import { yuanToFen } from '../../utils/money'
 import { generateId } from '../../utils/id'
 import { formatDate } from '../../utils/date'
 import { isHttpUrl } from '../../utils/validation'
-import {
-  IMAGE_PREFIX_OPTIONS,
-  IMAGE_PREFIX_DEFAULT,
-  IMAGE_PREFIX_CUSTOM,
-} from '../../constants/image-prefixes'
 
-type PrefixMode = 'gcore' | 'raw' | 'custom'
-
-/** 详情图行：mode 决定 path（预设路径）或 full（完整 URL） */
+/** 详情图行：只保存完整 URL */
 interface DetailImageRow {
   uid: string
-  mode: PrefixMode
-  path: string
   full: string
-  /** 解析后的完整 URL 预览（供 WXML 展示，避免 t-input 截断） */
-  preview: string
-}
-
-/** 从既有 URL 反推输入模式（编辑回显用） */
-function detectUrlMode(url: string): { mode: PrefixMode; path: string; full: string } {
-  for (const opt of IMAGE_PREFIX_OPTIONS) {
-    if (url.startsWith(opt.prefix)) {
-      return { mode: opt.key as PrefixMode, path: url.slice(opt.prefix.length), full: '' }
-    }
-  }
-  return { mode: IMAGE_PREFIX_CUSTOM as PrefixMode, path: '', full: url }
-}
-
-/** 按模式解析最终 URL；空串返回 ''（该行被忽略） */
-function resolveUrl(mode: PrefixMode, path: string, full: string): string {
-  if (mode === IMAGE_PREFIX_CUSTOM) {
-    return full.trim()
-  }
-  const opt = IMAGE_PREFIX_OPTIONS.find((o) => o.key === mode)
-  if (!opt) return ''
-  const p = path.trim()
-  return p ? `${opt.prefix}${p}` : ''
 }
 
 // 购买时间范围：1949-10-01 ~ 2049-10-01
@@ -73,12 +41,9 @@ Component({
   },
   data: {
     isEdit: false,
-    prefixOptions: IMAGE_PREFIX_OPTIONS,
     title: '',
     description: '',
     // 封面
-    coverMode: IMAGE_PREFIX_DEFAULT as PrefixMode,
-    coverPath: '',
     coverFull: '',
     coverPreview: '',
     // 购买信息
@@ -102,15 +67,12 @@ Component({
   observers: {
     initial(item: Item | null) {
       if (!item) return
-      const cover = detectUrlMode(item.coverImageUrl)
       this.setData({
         isEdit: true,
         title: item.title,
         description: item.description,
-        coverMode: cover.mode,
-        coverPath: cover.path,
-        coverFull: cover.full,
-        coverPreview: resolveUrl(cover.mode, cover.path, cover.full),
+        coverFull: item.coverImageUrl,
+        coverPreview: item.coverImageUrl,
         amountYuan: (item.paidAmount / 100).toFixed(2),
         quantity: item.quantity,
         purchaseDate: item.purchaseDate,
@@ -119,21 +81,15 @@ Component({
         orderNumber: item.orderNumber ?? '',
         productUrl: item.productUrl ?? '',
         categoryIds: [...item.categoryIds],
-        detailImages: item.detailImageUrls.map((url) => {
-          const detected = detectUrlMode(url)
-          return {
-            uid: generateId('img_'),
-            ...detected,
-            preview: resolveUrl(detected.mode, detected.path, detected.full),
-          }
-        }),
+        detailImages: item.detailImageUrls.map((url) => ({
+          uid: generateId('img_'),
+          full: url,
+        })),
       })
     },
     // 封面 URL 预览
-    'coverMode, coverPath, coverFull'() {
-      this.setData({
-        coverPreview: resolveUrl(this.data.coverMode, this.data.coverPath, this.data.coverFull),
-      })
+    'coverFull'() {
+      this.setData({ coverPreview: this.data.coverFull.trim() })
     },
   },
   methods: {
@@ -146,17 +102,6 @@ Component({
     },
 
     // ---- 封面 URL ----
-    onCoverModeTap(e: WechatMiniprogram.TouchEvent) {
-      const mode = e.currentTarget.dataset.mode as PrefixMode
-      if (mode === this.data.coverMode) return
-      this.setData({ coverMode: mode })
-      if (mode === 'raw') {
-        toastInfo('raw.githubusercontent.com 国内网络可能访问缓慢', 2000)
-      }
-    },
-    onCoverPathChange(e: WechatMiniprogram.CustomEvent) {
-      this.setData({ coverPath: (e.detail.value as string) ?? '' })
-    },
     onCoverFullChange(e: WechatMiniprogram.CustomEvent) {
       this.setData({ coverFull: (e.detail.value as string) ?? '' })
     },
@@ -206,33 +151,14 @@ Component({
     // ---- 详情图 ----
     onAddDetailImage() {
       const rows = [...this.data.detailImages]
-      rows.push({ uid: generateId('img_'), mode: IMAGE_PREFIX_DEFAULT as PrefixMode, path: '', full: '', preview: '' })
-      this.setData({ detailImages: rows })
-    },
-    onRowModeTap(e: WechatMiniprogram.TouchEvent) {
-      const uid = e.currentTarget.dataset.uid as string
-      const mode = e.currentTarget.dataset.mode as PrefixMode
-      const rows = this.data.detailImages.map((r) =>
-        r.uid === uid ? { ...r, mode, preview: resolveUrl(mode, r.path, r.full) } : r,
-      )
-      this.setData({ detailImages: rows })
-      if (mode === 'raw') {
-        toastInfo('raw.githubusercontent.com 国内网络可能访问缓慢', 2000)
-      }
-    },
-    onRowPathChange(e: WechatMiniprogram.CustomEvent) {
-      const uid = e.currentTarget.dataset.uid as string
-      const value = (e.detail.value as string) ?? ''
-      const rows = this.data.detailImages.map((r) =>
-        r.uid === uid ? { ...r, path: value, preview: resolveUrl(r.mode, value, r.full) } : r,
-      )
+      rows.push({ uid: generateId('img_'), full: '' })
       this.setData({ detailImages: rows })
     },
     onRowFullChange(e: WechatMiniprogram.CustomEvent) {
       const uid = e.currentTarget.dataset.uid as string
       const value = (e.detail.value as string) ?? ''
       const rows = this.data.detailImages.map((r) =>
-        r.uid === uid ? { ...r, full: value, preview: resolveUrl(r.mode, r.path, value) } : r,
+        r.uid === uid ? { ...r, full: value } : r,
       )
       this.setData({ detailImages: rows })
     },
@@ -256,14 +182,14 @@ Component({
 
     // ---- 提交 ----
     onSubmit() {
-      const coverUrl = this.data.coverPreview
+      const coverUrl = this.data.coverFull.trim()
       if (coverUrl && !isHttpUrl(coverUrl)) {
         toastInfo('封面图片 URL 格式不正确')
         return
       }
       const detailUrls: string[] = []
       for (const row of this.data.detailImages) {
-        const url = row.preview
+        const url = row.full.trim()
         if (!url) continue
         if (!isHttpUrl(url)) {
           toastInfo(`详情图 ${detailUrls.length + 1} 的 URL 无效`)
