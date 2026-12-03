@@ -1,7 +1,7 @@
 {
-  "name": "miniprogram-ts-quickstart",
+  "name": "miniprogram-purchase-archive",
   "version": "1.0.0",
-  "description": "购买产品图文展示小程序：微信原生小程序 + TypeScript + TDesign",
+  "description": "个人物品档案库：微信原生小程序 + TypeScript + TDesign",
   "scripts": {
     "tsc:check": "tsc --noEmit"
   },
