@@ -1,0 +1,17 @@
+{
+  "desc": "个人物品档案库 sitemap：仅允许首页与分类页被微信搜索收录，其余页面（详情/编辑/备份等）不收录。",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "pages/home/home"
+    },
+    {
+      "action": "allow",
+      "page": "pages/category/category"
+    },
+    {
+      "action": "disallow",
+      "page": "*"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // constants/routes.ts
-// 页面路由常量：业务页 + PoC 页。业务页在正式开发阶段实现并登记。
+// 页面路由常量：业务页统一在此登记。
 
 export const ROUTES = {
   // 底部导航业务页
@@ -15,8 +15,5 @@ export const ROUTES = {
   imageCache: '/pages/image-cache/image-cache',
   backup: '/pages/backup/backup',
   webdavConfig: '/pages/webdav-config/webdav-config',
-  // PoC 验证页（首期已实现）
-  pocFilesystem: '/pages/poc/poc-filesystem/poc-filesystem',
-  pocWebdav: '/pages/poc/poc-webdav/poc-webdav',
-  pocImage: '/pages/poc/poc-image/poc-image',
+  privacy: '/pages/privacy/privacy',
 } as const

@@ -40,7 +40,23 @@
   color: var(--color-text-3);
 }
 
+.footnote-note {
+  margin-top: 8rpx;
+  padding: 0 24rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-text-3);
+}
+
 .footnote-version {
+  margin-top: 8rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--color-text-3);
+}
+
+.footnote-icp {
   margin-top: 8rpx;
   text-align: center;
   font-size: 22rpx;
