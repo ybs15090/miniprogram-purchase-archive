@@ -2,7 +2,8 @@
   <view class="card notice-card">
     <view class="notice-title">本地 JSON 备份</view>
     <view class="notice-text">导出包含有效物品、回收站和分类，不包含图片缓存或 WebDAV 凭据。</view>
-    <view class="notice-warning">导出后可发送到微信会话，再从会话选择文件导入恢复。</view>
+    <view class="notice-warning">导出文件可能包含订单编号、商品链接和金额，请仅分享给可信对象。</view>
+    <view class="notice-text">导出后可发送到微信会话，再从会话选择文件导入恢复。</view>
   </view>
 
   <view class="action-group">
@@ -37,8 +38,8 @@
     />
   </t-cell-group>
 
-  <view class="section-title">坚果云 WebDAV</view>
+  <view class="section-title">WebDAV 备份（可选）</view>
   <t-cell-group theme="card">
-    <t-cell title="WebDAV 云端备份" description="测试连接、云端备份与恢复" arrow bindtap="onWebDavTap" />
+    <t-cell title="WebDAV 备份" description="测试连接、备份与恢复" arrow bindtap="onWebDavTap" />
   </t-cell-group>
 </view>

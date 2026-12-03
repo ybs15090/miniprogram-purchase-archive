@@ -1,7 +1,6 @@
 // services/backup-service.ts
 // 备份服务：本地备份、导出 JSON、严格校验与整库恢复。
-// POC-05（wx.shareFileMessage / wx.chooseMessageFile 的分享与选择）尚未真机验证；
-// 阶段 6 页面已接入入口，但在真机验收前不得承诺文件交互完全可用。
+// 文件交互（分享/选择）在真机验收前不对外承诺；本模块负责本地 JSON 生成、校验与恢复。
 
 import type { BackupFile, RuntimeDatabase } from '../models/backup'
 import type { Item } from '../models/item'

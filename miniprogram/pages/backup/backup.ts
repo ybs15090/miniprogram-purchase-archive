@@ -1,5 +1,5 @@
 // pages/backup/backup.ts
-// 本地 JSON 导出、导入预览与整库恢复；POC-05 文件交互仍待真机验证。
+// 本地 JSON 导出、导入预览与整库恢复。
 import { toastInfo, toastSuccess, errorMessage } from '../../utils/toast'
 import {
   createShareBackup,
@@ -14,6 +14,17 @@ import { formatDateTime } from '../../utils/date'
 
 function isCancel(error: unknown): boolean {
   return errorMessage(error).toLowerCase().includes('cancel')
+}
+
+/** 区分隐私授权失败（未声明/用户拒绝）与普通读取失败 */
+function isPrivacyDenied(error: unknown): boolean {
+  const message = errorMessage(error).toLowerCase()
+  return (
+    message.includes('privacy') ||
+    message.includes('authorize') ||
+    message.includes('scope') ||
+    message.includes('deny')
+  )
 }
 
 Page({
@@ -142,7 +153,17 @@ Page({
       if (!file) throw new Error('未选择文件')
       await this.previewBackup(file.path, file.name)
     } catch (error) {
-      if (!isCancel(error)) {
+      if (isCancel(error)) {
+        // 用户在文件选择器中取消，保持原状态
+      } else if (isPrivacyDenied(error)) {
+        this.pendingContent = ''
+        this.setData({
+          selectedFileName: '',
+          summary: null,
+          validationStatus: '请先同意隐私保护指引后重试',
+          validationErrors: ['需要在微信隐私弹窗中允许“选择文件”才能导入备份。'],
+        })
+      } else {
         this.pendingContent = ''
         this.setData({
           selectedFileName: '',

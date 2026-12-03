@@ -19,6 +19,12 @@
   margin-top: 8rpx;
 }
 
+.privacy-link {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--color-primary);
+}
+
 .section-title {
   margin: 36rpx 4rpx 16rpx;
   font-size: 30rpx;

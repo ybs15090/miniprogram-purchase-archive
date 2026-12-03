@@ -12,6 +12,7 @@ import type { WebDavRestorePreview } from '../../services/webdav-backup-service'
 import type { BackupSummary } from '../../services/backup-service'
 import { getStorage, setStorage, removeStorage } from '../../storage/local-storage'
 import { STORAGE_KEYS } from '../../constants/storage-keys'
+import { ROUTES } from '../../constants/routes'
 import { formatDateTime } from '../../utils/date'
 
 const DEFAULT_SERVER = 'https://dav.jianguoyun.com/dav/'
@@ -184,15 +185,15 @@ Page({
     if (this.isBusy()) return
     const config = this.buildConfig()
     if (!config) return
-    this.setData({ uploading: true, cloudStatus: '正在上传云端备份…', cloudStatusOk: false })
+    this.setData({ uploading: true, cloudStatus: '正在上传 WebDAV 备份…', cloudStatusOk: false })
     try {
       const result = await uploadWebDavBackup(config)
       this.setData({
-        cloudStatus: `云端备份完成，SHA-256 校验一致，${formatBytes(result.size)}`,
+        cloudStatus: `WebDAV 备份完成，SHA-256 校验一致，${formatBytes(result.size)}`,
         cloudStatusOk: true,
         lastBackupText: `有效 ${result.activeItems} 条 / 回收站 ${result.deletedItems} 条 / 分类 ${result.categories} 个`,
       })
-      toastSuccess('云端备份完成')
+      toastSuccess('WebDAV 备份完成')
     } catch (error) {
       this.setData({
         cloudStatus: errorMessage(error),
@@ -212,7 +213,7 @@ Page({
     this.pendingRestore = null
     this.setData({
       previewing: true,
-      previewStatus: '正在读取并校验最新云端备份…',
+      previewStatus: '正在读取并校验最新 WebDAV 备份…',
       previewErrors: [],
       previewSummary: null,
       previewFileName: '',
@@ -258,7 +259,7 @@ Page({
     wx.showModal({
       title: '确认整库恢复',
       content:
-        `将用云端备份 ${entry.fileName}（${formatDateTime(entry.exportedAt)}）整库覆盖当前本地数据：` +
+        `将用 WebDAV 备份 ${entry.fileName}（${formatDateTime(entry.exportedAt)}）整库覆盖当前本地数据：` +
         `有效物品 ${summary.activeItems} 件、回收站 ${summary.deletedItems} 件、分类 ${summary.categories} 个。` +
         '恢复前会自动保存当前数据库保护点。',
       confirmText: '确认恢复',
@@ -273,17 +274,17 @@ Page({
   },
 
   async doRestore(preview: WebDavRestorePreview) {
-    this.setData({ restoring: true, cloudStatus: '正在整库恢复云端备份…', cloudStatusOk: false })
+    this.setData({ restoring: true, cloudStatus: '正在整库恢复 WebDAV 备份…', cloudStatusOk: false })
     try {
       const entry = await restoreWebDavBackupPreview(preview)
       this.pendingRestore = null
       this.setData({
-        cloudStatus: `已恢复云端备份：${entry.fileName}`,
+        cloudStatus: `已恢复 WebDAV 备份：${entry.fileName}`,
         cloudStatusOk: true,
         lastBackupText: `有效 ${entry.activeItems} 条 / 回收站 ${entry.deletedItems} 条 / 分类 ${entry.categories} 个`,
       })
       this.clearPreview()
-      toastSuccess('云端恢复完成')
+      toastSuccess('WebDAV 恢复完成')
     } catch (error) {
       this.setData({
         cloudStatus: errorMessage(error),
@@ -340,5 +341,9 @@ Page({
         toastInfo('授权信息已清除')
       },
     })
+  },
+
+  onPrivacyTap() {
+    wx.navigateTo({ url: ROUTES.privacy })
   },
 })
