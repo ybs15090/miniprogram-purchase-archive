@@ -32,11 +32,19 @@
       />
     </t-cell-group>
 
-    <view class="footnote">个人物品档案 · 本地存储 · 无需注册账号</view>
+    <view class="section-title">关于</view>
+    <t-cell-group theme="card" class="entry-group">
+      <t-cell title="隐私说明" description="数据存储、WebDAV 凭据与删除方式" arrow hover bindtap="onPrivacyTap" />
+    </t-cell-group>
+
+    <view class="footnote">一本书 · 个人物品档案库 · 本地存储</view>
+    <view class="footnote-note">核心功能无需账号；WebDAV 备份需自备坚果云等 WebDAV 账号。</view>
+    <view class="footnote-note">金额仅作档案留痕，不提供记账、理财或支付功能。</view>
     <view class="footnote-version">
       <text>{{appVersion}}</text>
       <text class="footnote-sep">·</text>
       <text class="footnote-author" bindtap="onAuthorTap">@{{author}}</text>
     </view>
+    <view class="footnote-icp">鲁ICP备2026039154号-2X</view>
   </block>
 </view>

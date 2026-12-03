@@ -10,7 +10,8 @@
     "pages/recycle-bin/recycle-bin",
     "pages/image-cache/image-cache",
     "pages/backup/backup",
-    "pages/webdav-config/webdav-config"
+    "pages/webdav-config/webdav-config",
+    "pages/privacy/privacy"
   ],
   "window": {
     "navigationBarTextStyle": "black",
@@ -18,6 +19,7 @@
     "navigationBarBackgroundColor": "#ffffff",
     "backgroundColor": "#F5F6F8"
   },
+  "sitemapLocation": "sitemap.json",
   "tabBar": {
     "custom": true,
     "color": "#666666",

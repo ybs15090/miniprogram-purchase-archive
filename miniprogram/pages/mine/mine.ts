@@ -6,6 +6,7 @@ import type { StatisticsSummary } from '../../services/statistics-service'
 import { fenToYuan } from '../../utils/money'
 import { DatabaseCorruptedError } from '../../storage/database-storage'
 import { APP_VERSION, AUTHOR, AUTHOR_GITHUB_URL } from '../../constants/app'
+import { ROUTES } from '../../constants/routes'
 
 interface Entry {
   key: string
@@ -19,7 +20,7 @@ const ENTRIES: Entry[] = [
   { key: 'recycle-bin', title: '回收站', note: '恢复或永久删除物品', stage: '' },
   { key: 'image-cache', title: '图片缓存管理', note: '查看占用、清空缓存', stage: '' },
   { key: 'backup', title: '数据备份', note: '本地 JSON 导入、导出与恢复', stage: '' },
-  { key: 'webdav-config', title: 'WebDAV 配置', note: '服务器、目录与凭据配置，云端备份与恢复', stage: '' },
+  { key: 'webdav-config', title: 'WebDAV 配置', note: '服务器、目录与凭据配置，WebDAV 备份与恢复', stage: '' },
 ]
 
 /** 可直接跳转的管理入口 */
@@ -92,6 +93,13 @@ Page({
       success: () => {
         toastInfo('链接已复制，请在浏览器打开')
       },
+      fail: () => {
+        toastInfo('复制失败，请检查隐私授权')
+      },
     })
+  },
+
+  onPrivacyTap() {
+    wx.navigateTo({ url: ROUTES.privacy })
   },
 })

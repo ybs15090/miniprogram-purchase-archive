@@ -1,0 +1,44 @@
+<view class="page-body privacy-page">
+  <view class="card section">
+    <view class="section-title">数据默认只保存在本机</view>
+    <view class="paragraph">本小程序的物品档案、分类、图片缓存和备份文件默认保存在你的设备本地（微信小程序文件空间），不会上传到开发者服务器。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">会记录哪些信息</view>
+    <view class="paragraph">你在新建/编辑档案时填写的物品名称、描述、图片 URL、金额、数量、购入时间、购入渠道、订单编号、商品链接和分类，仅用于本机展示、检索和统计。</view>
+    <view class="paragraph">图片通过你填写的 URL 从对应第三方图床或服务器加载，开发者不接收、不存储这些图片。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">WebDAV 云端备份（可选）</view>
+    <view class="paragraph">WebDAV 需要你自行提供服务器、账号和应用密码。开启“记住应用密码”时，服务器地址、账号邮箱和应用密码会保存在本机微信 Storage；它们不会进入导出的 JSON，也不会写入日志。你可以随时在 WebDAV 配置页“清除授权信息”。</view>
+    <view class="paragraph">上传备份时，备份 JSON 会发送到你自行配置的第三方 WebDAV 服务器（如坚果云）。开发者不接收、不存储这些数据，也不提供云存储服务。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">备份文件与分享</view>
+    <view class="paragraph">导出的 JSON 包含有效物品、回收站和分类，可能包含订单编号、商品链接、金额等信息；分享到微信会话由你主动操作，请仅分享给可信对象。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">文件导入与剪切板</view>
+    <view class="paragraph">从微信会话导入备份时，小程序仅读取你主动选择的 JSON 文件并在本机解析；复制物品链接或作者主页时，仅向剪切板写入内容，不读取剪切板。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">不会收集的信息</view>
+    <view class="paragraph">本小程序不获取手机号、位置、相册、相机、通讯录、微信昵称头像，也不使用微信登录；不接入广告、支付、统计埋点或数据分析 SDK。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">如何删除数据</view>
+    <view class="paragraph">你可以在档案详情页删除物品，在回收站永久删除，在图片缓存页清空缓存，在 WebDAV 配置页清除授权信息。若需删除全部本地数据，可在微信中删除本小程序或清除小程序数据（具体以微信客户端行为为准）。</view>
+  </view>
+
+  <view class="card section">
+    <view class="section-title">联系与备案</view>
+    <view class="paragraph">开发者：@ybs15090（https://github.com/ybs15090）。备案号：鲁ICP备2026039154号-2X。</view>
+    <view class="paragraph">本说明用于帮助你了解本小程序的数据处理方式；如有不一致，以微信平台展示的《用户隐私保护指引》为准。</view>
+  </view>
+</view>
