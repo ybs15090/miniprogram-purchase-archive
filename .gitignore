@@ -7,3 +7,7 @@ node_modules/
 project.private.config.json
 miniprogram/miniprogram_npm/**/.wechatide.ib.json
 docs/backup-*.json
+
+local_files/
+CLAUDE.md
+AGENT.md
