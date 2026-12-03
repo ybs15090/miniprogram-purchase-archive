@@ -10,6 +10,7 @@
 import type { RuntimeDatabase } from '../models/backup'
 import type { Item } from '../models/item'
 import type { Category } from '../models/category'
+import { DEFAULT_CATEGORIES } from '../constants/default-categories'
 import { DATA_DIR, DATABASE_A, DATABASE_B, PRE_RESTORE } from '../constants/storage-keys'
 import { getUserDataPath, joinPath, readTextFile, writeTextFile, exists, mkdir, removeFile } from './local-storage'
 import { now } from '../utils/date'
@@ -111,15 +112,22 @@ function migrateDatabase(db: RuntimeDatabase): RuntimeDatabase {
   throw new Error(`暂不支持的数据库版本：${db.schemaVersion}`)
 }
 
-/** 空初始库（首次使用） */
+/** 空初始库（首次使用，带默认分类） */
 function emptyDatabase(): RuntimeDatabase {
+  const ts = now()
   return {
     format: DB_FORMAT,
     schemaVersion: CURRENT_SCHEMA_VERSION,
     revision: 0,
-    updatedAt: now(),
+    updatedAt: ts,
     items: [],
-    categories: [],
+    categories: DEFAULT_CATEGORIES.map((category, index) => ({
+      id: category.id,
+      name: category.name,
+      sortOrder: index + 1,
+      createdAt: ts,
+      updatedAt: ts,
+    })),
   }
 }
 
